@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Content Ideas Generator</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      color: white;
+      font-size: 2.5rem;
+      text-align: center;
+      margin-bottom: 0.5rem;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .subtitle {
+      color: rgba(255,255,255,0.9);
+      text-align: center;
+      margin-bottom: 2rem;
+      font-size: 1.1rem;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-section {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      height: fit-content;
+      position: sticky;
+      top: 2rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #333;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    small {
+      display: block;
+      margin-top: 0.25rem;
+      color: #666;
+      font-size: 0.875rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 1rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .results-section {
+      min-height: 400px;
+    }
+
+    .loading {
+      background: white;
+      padding: 3rem;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .ideas-list {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .ideas-list h2 {
+      margin-bottom: 1.5rem;
+      color: #333;
+    }
+
+    .idea-card {
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      transition: all 0.3s;
+    }
+
+    .idea-card:hover {
+      border-color: #667eea;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      transform: translateY(-2px);
+    }
+
+    .idea-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 1rem;
+    }
+
+    .idea-header h3 {
+      font-size: 1.25rem;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .idea-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 50%;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 0.5rem;
+    }
+
+    .badge-type {
+      background: #e3f2fd;
+      color: #1976d2;
+    }
+
+    .badge-platform {
+      background: #f3e5f5;
+      color: #7b1fa2;
+    }
+
+    .idea-description {
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .idea-rationale {
+      background: #f8f9fa;
+      border-left: 4px solid #667eea;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border-radius: 4px;
+    }
+
+    .idea-rationale strong {
+      color: #667eea;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .idea-rationale p {
+      margin: 0;
+      color: #555;
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    .idea-key-points {
+      margin-bottom: 1rem;
+    }
+
+    .idea-key-points strong {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #333;
+    }
+
+    .idea-key-points ul {
+      margin: 0;
+      padding-left: 1.5rem;
+    }
+
+    .idea-hashtags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .hashtag {
+      background: #f5f5f5;
+      color: #667eea;
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.875rem;
+    }
+
+    .error-message {
+      background: #ffebee;
+      color: #c62828;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .empty-state {
+      background: white;
+      padding: 3rem;
+      border-radius: 12px;
+      text-align: center;
+      color: #999;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🤖 AI Content Ideas Generator</h1>
+    <p class="subtitle">Tạo ý tưởng nội dung tự động bằng AI</p>
+
+    <div class="main-grid">
+      <!-- Form Section -->
+      <div class="form-section">
+        <form id="ideaForm">
+          <div class="form-group">
+            <label for="persona">Đối tượng khách hàng (Persona) *</label>
+            <input
+              type="text"
+              id="persona"
+              placeholder="VD: Nam giới 25-35 tuổi, yêu thích công nghệ"
+              required
+            >
+            <small>Mô tả chi tiết về đối tượng khách hàng mục tiêu</small>
+          </div>
+
+          <div class="form-group">
+            <label for="industry">Ngành nghề (Industry) *</label>
+            <input
+              type="text"
+              id="industry"
+              placeholder="VD: Công nghệ, Giáo dục, Bất động sản"
+              required
+            >
+            <small>Lĩnh vực kinh doanh hoặc ngành nghề</small>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="numberOfIdeas">Số lượng ý tưởng</label>
+              <input
+                type="number"
+                id="numberOfIdeas"
+                min="5"
+                max="20"
+                value="10"
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="provider">AI Provider</label>
+              <select id="provider">
+                <option value="gemini">Gemini (Nhanh & Miễn phí)</option>
+                <option value="openai">OpenAI (GPT-4o Mini)</option>
+                <option value="anthropic">Claude (Chất lượng cao)</option>
+                <option value="deepseek">Deepseek</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="errorMessage" style="display: none;" class="error-message"></div>
+
+          <button type="submit" class="btn btn-primary" id="generateBtn">
+            Tạo ý tưởng
+          </button>
+        </form>
+      </div>
+
+      <!-- Results Section -->
+      <div class="results-section" id="resultsSection">
+        <div class="empty-state">
+          <p>Nhập thông tin và bấm "Tạo ý tưởng" để bắt đầu</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('ideaForm');
+    const resultsSection = document.getElementById('resultsSection');
+    const errorMessage = document.getElementById('errorMessage');
+    const generateBtn = document.getElementById('generateBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const persona = document.getElementById('persona').value;
+      const industry = document.getElementById('industry').value;
+      const numberOfIdeas = parseInt(document.getElementById('numberOfIdeas').value);
+      const provider = document.getElementById('provider').value;
+
+      if (!persona.trim() || !industry.trim()) {
+        showError('Vui lòng nhập đầy đủ thông tin persona và industry');
+        return;
+      }
+
+      hideError();
+      showLoading();
+
+      try {
+        const response = await fetch('/api/content-ideas/generate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            persona,
+            industry,
+            numberOfIdeas,
+            provider,
+          }),
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          displayIdeas(result.data.ideas);
+        } else {
+          showError(result.error || 'Có lỗi xảy ra khi tạo ý tưởng');
+        }
+      } catch (error) {
+        showError('Không thể kết nối đến server');
+        console.error('Error:', error);
+      }
+    });
+
+    function showLoading() {
+      generateBtn.disabled = true;
+      generateBtn.textContent = 'Đang tạo ý tưởng...';
+      resultsSection.innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>AI đang suy nghĩ và tạo ý tưởng cho bạn...</p>
+        </div>
+      `;
+    }
+
+    function displayIdeas(ideas) {
+      generateBtn.disabled = false;
+      generateBtn.textContent = 'Tạo ý tưởng';
+
+      resultsSection.innerHTML = `
+        <div class="ideas-list">
+          <h2>${ideas.length} Ý tưởng nội dung</h2>
+          ${ideas.map((idea, index) => `
+            <div class="idea-card">
+              <div class="idea-header">
+                <h3>
+                  <span class="idea-number">${index + 1}</span>
+                  ${idea.title}
+                </h3>
+                <div>
+                  <span class="badge badge-type">${idea.contentType}</span>
+                  <span class="badge badge-platform">${idea.targetPlatform}</span>
+                </div>
+              </div>
+
+              <p class="idea-description">${idea.description}</p>
+
+              <div class="idea-rationale">
+                <strong>Lý do (Rationale):</strong>
+                <p>${idea.rationale}</p>
+              </div>
+
+              <div class="idea-key-points">
+                <strong>Key Points:</strong>
+                <ul>
+                  ${idea.keyPoints.map(point => `<li>${point}</li>`).join('')}
+                </ul>
+              </div>
+
+              ${idea.hashtags && idea.hashtags.length > 0 ? `
+                <div class="idea-hashtags">
+                  ${idea.hashtags.map(tag => `<span class="hashtag">${tag}</span>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.style.display = 'block';
+    }
+
+    function hideError() {
+      errorMessage.style.display = 'none';
+    }
+  </script>
+</body>
+</html>

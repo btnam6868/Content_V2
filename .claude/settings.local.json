@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir:*)",
+      "Read(//d/Vibe_Coding/Content_mutilier/**)",
+      "Bash(npm install:*)",
+      "Bash(npm run test-validation:*)",
+      "Bash(npm run test-validation-simple:*)",
+      "Bash(npm run demo:*)",
+      "Bash(npm start)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
